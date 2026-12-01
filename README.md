@@ -20,6 +20,57 @@
 | **Author** | Josue Byiringiro, BSc Software Engineering (Machine Learning), African Leadership University |
 | **Supervisor** | Junior Turatsinze |
 
+## For moderators: run Vuga in about ten minutes
+
+You need **Git** and **Node.js 20 or later** (which includes npm). Python is only needed for the optional API and the model pipeline (step 4 of the full instructions).
+
+| | Windows 10/11 | macOS / Linux |
+|---|---|---|
+| Install Node.js | [nodejs.org](https://nodejs.org) LTS installer, or `winget install OpenJS.NodeJS.LTS` | [nodejs.org](https://nodejs.org), `brew install node` or your package manager |
+| Install Git | [git-scm.com](https://git-scm.com/download/win), or `winget install Git.Git` | `brew install git` / `apt install git` |
+| Terminal | PowerShell. Type `npm.cmd` instead of `npm` if PowerShell blocks scripts | any shell |
+
+```sh
+git clone https://github.com/jbyiringiro/capstone-project.git
+cd capstone-project/app          # every npm command runs in app/, not in the repository root
+npm ci                           # installs exact dependency versions from package-lock.json
+npm test                         # 356 unit tests, about 10 s
+npm run build                    # production build with the offline service worker
+npm run preview                  # open http://127.0.0.1:4175
+```
+
+**What to try (about five minutes)**
+1. **The child's board.** On the first page (*Ingenzi*), tap *njye* (I), *gushaka* (want) and *amazi* (water), then press **Vuga**. Vuga says the sentence "Ndashaka amazi." The three pictures in the *Birashoboka* row are the model's next-picture suggestions.
+2. **The adult area.** Press and hold **Umurezi** for about a second, or focus it and press Enter. Choose **Komeza nta konti**, set a 4–6 digit PIN, and note the recovery code.
+3. **Communication stages and progress** (added after the defence). Open **Iterambere** and choose stage 1, 2, 3 or 4. Then return to the board: stage 1 shows up to four large pictures, stage 2 six per page, stage 3 twelve with suggestions, stage 4 the whole screen. Messages are never limited in length. After a few messages, **Iterambere** shows the child's own record: pictures per message, longest message, different words and new words, week by week.
+4. **Offline.** In Chrome or Edge, open DevTools → Application → Service workers and wait until the worker is *activated*: about 10 s locally, or about 80 s on a slow connection. Then tick **Offline** in the Network tab and reload. The board, the suggestions and the speech all keep working.
+
+The same version is online at **https://vuga-app.onrender.com**. The free hosting plan can take up to a minute to wake up after a quiet period.
+
+**If something goes wrong**
+
+| Symptom | Fix |
+|---|---|
+| `npm ERR! enoent ... package.json` | You are in the repository root; run `cd app` first. |
+| PowerShell: "running scripts is disabled" | Use `npm.cmd` and `npx.cmd`, or `Set-ExecutionPolicy -Scope Process RemoteSigned`. |
+| Port 4175 already in use | Stop the other preview, or run `npx vite preview --port 4176`. |
+| No sound | Unmute the device and tap once anywhere first; browsers block audio until the page is touched. **Erekana** shows the message without sound. |
+| An old version keeps appearing | DevTools → Application → Storage → **Clear site data**, then reload. |
+| Browser tests say Edge is missing | Install Microsoft Edge, or set `VUGA_BROWSER_CHANNEL=chrome`. |
+| Python is blocked by Windows Application Control (school or work PCs) | Use another Python 3.11+ installation, such as Anaconda: `C:\ProgramData\anaconda3\python.exe -m uvicorn app.main:app --app-dir api --port 8000`. |
+
+## Changes after the defence panel (December 2026)
+
+The panel on 25 November 2026 asked five questions. This table shows what changed in the code for each one. The final report explains every change in its "Response to panel feedback" section.
+
+| Panel comment | What changed | Where |
+|---|---|---|
+| "It was not clear what was trained or how the model was deployed." | A model card states what each of the four models is, its training data, size and accuracy, why the 100 KB Kneser–Ney trigram was deployed, and each step from training to the child's device. Refitting the trigram on the training split reproduces the deployed file byte for byte. | [docs/model_card.md](docs/model_card.md) |
+| The live app did not work offline, so the deployed model was not on the device. | The browser installed the offline copy one file at a time, and the install was stopped before it finished. The worker now downloads several files at a time, and on a first visit the page helps too. With 0.6 s per file, the install now completes in about 80 s instead of being stopped after 5 minutes. | [app/src/service-worker/](app/src/service-worker/), `npm test` |
+| "The machine learning part does not appear to be needed." | The model card and report separate what is learned (next-picture suggestions; the neural voice used to generate the Kinyarwanda clips) from what is rule-based (sentences). They report the measured benefit honestly: a simulated 14.4% fewer taps. | [docs/model_card.md](docs/model_card.md), sections 1–4 |
+| "Not developmental … may limit students to three-word sentences." | **Communication stages** (one picture → two-picture combinations → short sentences → whole board) that the teacher chooses per child, each with guidance on modelling. A **progress record** follows the child's own pictures per message, longest message and new words week by week. No stage caps message length; a browser check composes a five-picture sentence at stage 2. | [app/src/development/](app/src/development/), caregiver tab **Iterambere**, `scripts/check-development.mjs` |
+| "More real-world evaluation and testing are needed." | The progress record and the existing exports give teachers and researchers per-child data for longer field use. The report states what has and has not been evaluated with people. | Report, Chapters 4–5 |
+
 ## Project overview
 
 Many disabled children cannot use speech to ask for help, make a choice, say "no" or join a conversation: children with autism, cerebral palsy, Down syndrome, intellectual disability or speech motor disorders such as childhood apraxia of speech. Rwanda's 2022 census counted 17,852 children aged 5 to 17 with a communication disability ([NISR](https://beta.statistics.gov.rw/file/14175/download?token=zQsSYuB4)). Augmentative and alternative communication (AAC) lets them communicate with pictures and a device that speaks ([ASHA](https://www.asha.org/Practice-Portal/Professional-Issues/Augmentative-and-Alternative-Communication/)), but most AAC apps are in English, are expensive, or need dedicated hardware or a constant connection.
@@ -46,6 +97,7 @@ Many disabled children cannot use speech to ask for help, make a choice, say "no
 - **Amagambo ku mashusho** (new, in Ikibaho): show each picture with its word, or pictures only (larger, and the message bar then shows pictures too).
 - **Vuga buri shusho** (in Ikibaho): saying each picture on tap is on by default and can be turned off per child.
 - **Personal suggestions** (new): suggestions re-ranked by this child's own frequency, recency and word pairs, computed on the device.
+- **Iterambere: communication stages and progress** (new, December 2026, per child): the teacher or parent chooses one of four stages. *Ishusho imwe* is one picture at a time: child mode with up to four large pictures. *Amashusho abiri* is two-picture combinations: six large pictures per page, next-word pages and sentence speech, with no suggestions. *Interuro ngufi* is short sentences: twelve pictures and three suggestions. *Ikibaho cyose* is the whole board, with personal suggestions. Each stage says what the child does, how the adult models on the same board, and what the board shows. A stage never limits how long a message is, and the adult, not the app, decides when to move on. Below the stages, the child's own record for the last eight weeks shows messages, pictures per message, the longest message, the share with 2+ and 3+ pictures, and different and new words. It compares the child only with their earlier weeks, never with other children, and stays on the device. A gentle note suggests discussing the next stage when the recent record meets a simple, visible rule. It is a prompt, not an assessment.
 - **Child mode** (new, per child): for young or early communicators the child sees only the pictures the caregiver chose (a ready-made board such as *Igihe cyo kurya*, or up to 12 picked pictures), with no categories or buttons to manage. Each tap says the word at once and shows it large, with a friendly character reacting. The caregiver can start **Shakisha**, a picture-finding game on the child's own board that awards stars, highlights the answer after two misses and shows progress to the caregiver. Game play is never counted as communication, and child-mode data stays on the device.
 - **Gusuzuma amagambo** (new, in Amashusho): for the vocabulary review interviews, the 32 words on the paper review sheet shown one at a time in the sheet's order, with the picture, label and voice exactly as the board has them. Answers go on the paper sheet; the screen stores nothing.
 - **Nibagiwe umubare w’ibanga**: setting the device PIN shows a recovery code to write down. Recover a forgotten PIN with that code offline, or by freshly signing in to the exact email account linked to this device. Every child's data stays. **Kwinjira** makes a new recovery code. The Neon deployment uses email recovery; the offline recovery code remains available.
@@ -78,7 +130,7 @@ The earlier compatibility matrix contains seven complete configurations and two 
 **1. Get the code**
 
 ```sh
-git clone --branch final-version https://github.com/jbyiringiro/capstone-project.git
+git clone https://github.com/jbyiringiro/capstone-project.git
 cd capstone-project
 ```
 
@@ -104,6 +156,16 @@ npm run bench            # prediction latency in Node, writes nothing unless --o
 
 `test:compat` starts its own servers and exits with an error if any configuration fails a check, logs a page error or is skipped. Firefox and WebKit runs need `npx playwright install firefox webkit`; a missing engine is reported as skipped. Headless WebKit on Windows has no audio output, so its two runs are reported as partial: everything else is checked, and Erekana is offered when speech cannot start.
 
+**Test results, 1 December 2026** (Windows 11, Node 24.12, Microsoft Edge, Python 3.13 from Anaconda)
+
+| Suite | Command | Result |
+|---|---|---|
+| App unit tests | `npm test` (in `app/`) | 356 passed in 38 files |
+| Browser checks on the production build | `npm run test:browser` | 81 passed: Kinyarwanda and offline 25, adult access 17, final features 24, child mode 9, stages and progress 6 |
+| API | `python -m pytest tests` (in `api/`) | 311 passed, 5 skipped (PostgreSQL only) |
+| ML | `python -m pytest tests --ignore=tests/test_neural.py` (in `ml/`) | 38 passed; the GRU/ONNX tests need PyTorch (`ml[neural]`) |
+| Offline install on a slow connection | HTTP/2 test server with 0.6 s per file (the live site's speed) | 1,868 files cached and the worker active in about 80 s; offline reload and speech passed |
+
 **4. Python: notebook, ML tests and the optional API** (from the repository root)
 
 ```sh
@@ -120,7 +182,7 @@ Swagger UI is at http://127.0.0.1:8000/docs. Copy `.env.example` to `.env` in th
 
 **Study analysis.** `ml/scripts/analyse_study.py` runs the pre-specified tap-reduction analysis (RQ3). `ml/scripts/analyse_vocabulary_review.py` summarises the vocabulary review sheets (RQ1): `--template` writes a blank sheet CSV in the paper sheet's order (`vocab/review_words.csv`), and `--reviews` (plus optional `--mentions`) gives each word's counts and a proposed accept, revise, exclude or unresolved status by a fixed majority rule, with `--log-out` drafting rows for `vocab/decision_log.md`. The proposals are only drafts: the native speakers and the researcher decide. Keep participant files in `study/`, which git ignores.
 
-**Using the app.** The board opens directly, with no account. Hold **Umurezi** (or press it with the keyboard) for the caregiver area. On first use, register and verify an adult email account. Sign in with the account password, then choose a separate 4–6 digit device PIN on the next screen and write down the recovery code. A device that already has a PIN asks for that PIN instead. *Komeza nta konti* sets up the offline PIN without a cloud account. Neon mode uses email accounts. Caregiver tabs: **Abana** (profiles), **Amashusho** (vocabulary, and the word-by-word review screen), **Amagambo mashya** (custom words), **Aho umwana ari** (words for where the child is), **Ikibaho** (the section the child sees, section tabs, suggestions, personal suggestions, sentence speech, speaking each picture, board size, motion, tile size, photos), **Amagambo akurikira** (next words after a picture), **Uburyo bw’umwana** (child mode, its pictures, the game and progress), **Ijwi** (speech and recordings), **Incamake** (summary), **Ohereza** (export, sign-in, sync and the account backup), **Kwinjira** (the linked account, edit the account name, password reset, change device PIN, new recovery code, unlink or delete account).
+**Using the app.** The board opens directly, with no account. Hold **Umurezi** (or press it with the keyboard) for the caregiver area. On first use, register and verify an adult email account. Sign in with the account password, then choose a separate 4–6 digit device PIN on the next screen and write down the recovery code. A device that already has a PIN asks for that PIN instead. *Komeza nta konti* sets up the offline PIN without a cloud account. Neon mode uses email accounts. Caregiver tabs: **Abana** (profiles), **Amashusho** (vocabulary, and the word-by-word review screen), **Amagambo mashya** (custom words), **Aho umwana ari** (words for where the child is), **Ikibaho** (the section the child sees, section tabs, suggestions, personal suggestions, sentence speech, speaking each picture, board size, motion, tile size, photos), **Amagambo akurikira** (next words after a picture), **Uburyo bw’umwana** (child mode, its pictures, the game and progress), **Ijwi** (speech and recordings), **Iterambere** (communication stage and the child's progress), **Incamake** (summary), **Ohereza** (export, sign-in, sync and the account backup), **Kwinjira** (the linked account, edit the account name, password reset, change device PIN, new recovery code, unlink or delete account).
 
 ## Repository structure
 
@@ -188,6 +250,8 @@ hardware/, device/           keyguard and talker firmware drafts (not built)
 More: [all final screenshots](docs/screenshots/final-2026-10-22/), Figma mockups and design system in [design/](design/README.md).
 
 ## Machine learning
+
+**[Model card: what was trained and how it reaches the device](docs/model_card.md).** In short, four predictors were trained on the same 2,621 Kinyarwanda messages mapped to pictures. The 102,634-byte Kneser–Ney trigram is exported to `app/public/models/kn_trigram.json` (SHA-256 `1d154f0a…`), bundled into the build, cached by the service worker on the first visit, and run in the browser with the child's vocabulary mask and optional personal re-ranking. No internet is needed to predict.
 
 The [model notebook](ml/notebooks/vuga_model.ipynb) ([HTML](ml/notebooks/vuga_model.html)) covers data engineering, visualisations, architecture and metrics on Kinyarwanda sentences mapped to the board vocabulary (validation set):
 
