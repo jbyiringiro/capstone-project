@@ -20,11 +20,13 @@ export const GRID_OPTIONS = Object.freeze(['auto', ...Object.keys(GRID_SIZES).ma
 // shows every picture in pages, or the one section the caregiver chooses.
 // showLabels writes each picture's word on its key; off, the child sees larger pictures only.
 // swipePages lets a sideways swipe across the pictures turn the page as the page buttons do.
+// stage is the communication stage the adult chose for this child (src/development/stages.js),
+// 1 to 4, or 0 before one is chosen; choosing a stage sets the other settings it names.
 export const DEFAULT_PREFERENCES = Object.freeze({
   motion: true, largeTiles: false, realisticImages: true, gridSize: 'auto', personalSuggestions: false, sentenceSpeech: true,
   childMode: false, childPreset: 'essentials', childBoard: CHILD_PRESETS[0].keys,
   relatedWords: false, relatedLists: Object.freeze({}), speakOnTap: true, environment: 'all', environmentLists: Object.freeze({}),
-  section: 'all', sectionTabs: true, showLabels: true, swipePages: true
+  section: 'all', sectionTabs: true, showLabels: true, swipePages: true, stage: 0
 })
 
 const validKeys = (value, max) => Array.isArray(value) && value.length <= max
@@ -54,7 +56,8 @@ const VALID = {
   section: value => value === 'all' || CATEGORY_ORDER.includes(value),
   sectionTabs: value => typeof value === 'boolean',
   showLabels: value => typeof value === 'boolean',
-  swipePages: value => typeof value === 'boolean'
+  swipePages: value => typeof value === 'boolean',
+  stage: value => [0, 1, 2, 3, 4].includes(value)
 }
 
 export function normalisePreferences(value) {

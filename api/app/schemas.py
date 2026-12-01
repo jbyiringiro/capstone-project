@@ -417,6 +417,8 @@ class BoardSettings(BaseModel):
     sectionTabs: bool | None = None
     showLabels: bool | None = None
     swipePages: bool | None = None
+    # The communication stage the adult chose (app/src/development/stages.js); 0 before one is chosen.
+    stage: Literal[0, 1, 2, 3, 4] | None = None
 
 
 # Each kept setting's value, by the part of its key before the colon.

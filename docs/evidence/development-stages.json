@@ -1,0 +1,39 @@
+{
+  "suite": "development-stages",
+  "run_at": "2026-12-01T17:15:52.545Z",
+  "browser": "msedge",
+  "base_url": "http://127.0.0.1:4175/",
+  "checks": [
+    {
+      "name": "The caregiver area lists four stages, none chosen yet, and an empty record",
+      "status": "passed"
+    },
+    {
+      "name": "Stage 2 shows six large pictures per page with no suggestions, and still takes a five-picture sentence",
+      "status": "passed"
+    },
+    {
+      "name": "Stage 3 shows twelve pictures per page and three suggestions",
+      "status": "passed"
+    },
+    {
+      "name": "Stage 1 turns on child mode with at most four large pictures; each tap is a one-picture message",
+      "status": "passed"
+    },
+    {
+      "name": "The record counts the three messages, the five-picture longest and the words used for the first time",
+      "status": "passed"
+    },
+    {
+      "name": "Changing a stage setting by hand is shown, and the stage can be restored",
+      "status": "passed"
+    }
+  ],
+  "screenshots": [
+    "progress-stages.png",
+    "board-stage-2.png",
+    "child-stage-1.png",
+    "progress-record.png"
+  ],
+  "page_errors": []
+}
