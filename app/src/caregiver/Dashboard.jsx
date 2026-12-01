@@ -8,6 +8,7 @@ import ChildModeTab from './ChildModeTab.jsx'
 import ChildrenTab from './ChildrenTab.jsx'
 import CustomWordsTab from './CustomWordsTab.jsx'
 import EnvironmentTab from './EnvironmentTab.jsx'
+import ProgressTab from './ProgressTab.jsx'
 import RelatedWordsTab from './RelatedWordsTab.jsx'
 import SpeechTab from './SpeechTab.jsx'
 import SummaryTab from './SummaryTab.jsx'
@@ -24,6 +25,7 @@ export const TABS = [
   { id: 'related', rw: 'Amagambo akurikira' },
   { id: 'child', rw: 'Uburyo bw’umwana' },
   { id: 'audio', rw: 'Ijwi' },
+  { id: 'progress', rw: 'Iterambere' },
   { id: 'summary', rw: 'Incamake' },
   { id: 'sync', rw: 'Ohereza' },
   { id: 'access', rw: 'Kwinjira' }
@@ -94,6 +96,7 @@ export default function Dashboard({ catalogue, onClose, onSelectProfile, onDevic
       {tab === 'related' && <RelatedWordsTab symbols={symbols} byKey={byKey} activeProfile={activeProfile} preferences={preferences} setPreferences={setPreferences} setError={setError} setWorking={setWorking} />}
       {tab === 'child' && <ChildModeTab symbols={symbols} byKey={byKey} activeProfile={activeProfile} preferences={preferences} setPreferences={setPreferences} setError={setError} setWorking={setWorking} onStartGame={onStartGame} />}
       {tab === 'audio' && <SpeechTab symbols={symbols} preferences={preferences} initialKey={audioKey} />}
+      {tab === 'progress' && <ProgressTab byKey={byKey} activeProfile={activeProfile} mode={mode} setMode={setMode} preferences={preferences} setPreferences={setPreferences} setError={setError} setWorking={setWorking} />}
       {tab === 'summary' && <SummaryTab activeProfile={activeProfile} byKey={byKey} setError={setError} onClose={onClose} />}
       {tab === 'sync' && <SyncTab online={online} setError={setError} onDeviceRestored={onDeviceRestored} onNavigate={navigate} />}
       {tab === 'access' && <ParentPinSettings onDeviceRestored={onDeviceRestored} />}

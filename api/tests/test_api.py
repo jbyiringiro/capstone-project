@@ -360,7 +360,7 @@ BOARD = {"motion": True, "largeTiles": False, "realisticImages": True, "gridSize
          "sentenceSpeech": True, "childMode": True, "childPreset": "custom", "childBoard": ["WATER", "CUSTOM-1A2B3C4D"],
          "relatedWords": True, "relatedLists": {"DRINK": ["WATER", "MILK"], "CUSTOM-1A2B3C4D": ["EAT"]},
          "speakOnTap": True, "environment": "meal", "environmentLists": {"meal": ["WATER", "BREAD"]},
-         "section": "food_drink", "sectionTabs": True, "showLabels": True, "swipePages": False}
+         "section": "food_drink", "sectionTabs": True, "showLabels": True, "swipePages": False, "stage": 3}
 
 
 def test_the_account_copy_takes_settings_only_in_the_apps_own_shapes(client):
@@ -389,6 +389,10 @@ def test_the_account_copy_takes_settings_only_in_the_apps_own_shapes(client):
         setting(0, {**BOARD, "motion": "yes"}),
         setting(0, {**BOARD, "gridSize": 1000}),
         setting(0, {**BOARD, "childBoard": ["WATER"] * 13}),
+        # The communication stage is a number from 0 to 4, never a label or a level the server invents.
+        setting(0, {**BOARD, "stage": 5}),
+        setting(0, {**BOARD, "stage": "3"}),
+        setting(0, {**BOARD, "stage": "advanced"}),
         setting(1, {"words": ["Keza"]}),
         setting(2, {"profile_id": CHILD, "code": "P-01", "name": "Keza"}),
         setting(4, "Keza"),
