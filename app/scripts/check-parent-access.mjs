@@ -221,7 +221,7 @@ try {
     await snapshot('parent-recovery-code')
     await gate.getByRole('button', { name: 'Nayanditse, komeza', exact: true }).click()
     await expect(page.locator('.dash')).toBeVisible()
-    await expect(page.getByRole('navigation', { name: 'Ibyiciro by’umurezi' }).getByRole('button')).toHaveCount(11)
+    await expect(page.getByRole('navigation', { name: 'Ibyiciro by’umurezi' }).getByRole('button')).toHaveCount(12)
     const credential = await readCredential()
     expect(credential.value.digest).toMatch(/^[a-f0-9]{64}$/)
     expect(JSON.stringify(credential)).not.toContain('482619')
@@ -432,8 +432,12 @@ try {
     await writeDevice(page, { profiles: [{ profile_id: 'test-empty', code: 'P-99', local_only: true }],
       settings: [{ key: 'profile', value: { profile_id: 'test-empty', code: 'P-99' } }] })
     await page.reload()
-    await expect(board.locator('.board-empty')).toBeVisible()
-    await board.locator('.board-empty').getByRole('button', { name: 'Umurezi', exact: true }).click()
+    // Since 21 November oya, gufasha, kubabara and umusarani can never be hidden, so a child with no
+    // chosen words still has them rather than an empty board; the adult entry is the toolbar's.
+    await expect(board.locator('.board-empty')).toHaveCount(0)
+    await expect(board.locator('.symbol-grid .symbol-tile').first()).toBeVisible()
+    await board.getByRole('button', { name: "Igenamiterere ry'umurezi", exact: true }).focus()
+    await page.keyboard.press('Enter')
     await expect(gate).toHaveAttribute('data-mode', 'unlock')
     await expect(page.locator('.dash')).toHaveCount(0)
     await back()
